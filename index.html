@@ -1,0 +1,733 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Gestion Locative">
+<meta name="theme-color" content="#1e3a8a">
+<title>Gestion Locative</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg:#f8f7f4;--surface:#fff;--surface-alt:#f3f2ef;--border:#e8e6e1;
+  --text:#1c1917;--text-med:#57534e;--text-light:#a8a29e;
+  --accent:#1c4ed8;--accent-light:#eff6ff;
+  --red:#dc2626;--red-light:#fef2f2;--green:#15803d;--green-light:#f0fdf4;
+  --amber:#d97706;--amber-light:#fffbeb;
+  --r:14px;--rsm:10px;--sh:0 2px 12px rgba(0,0,0,.08);--shlg:0 8px 32px rgba(0,0,0,.14);
+  --safe-b:env(safe-area-inset-bottom,0px);--safe-t:env(safe-area-inset-top,0px);
+}
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;overflow:hidden;font-family:'DM Sans',system-ui,sans-serif;background:var(--bg);color:var(--text)}
+#app{height:100%;display:flex;flex-direction:column;max-width:480px;margin:0 auto}
+input,select,textarea,button{font-family:inherit}
+input,select,textarea{-webkit-appearance:none;appearance:none}
+#screen{flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch;padding-bottom:16px}
+#topbar{background:var(--surface);border-bottom:1px solid var(--border);padding:12px 20px;padding-top:calc(12px + var(--safe-t));display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:100}
+#topbar-title{font-size:17px;font-weight:800}
+#topbar-av{background:var(--accent);border:none;border-radius:99px;width:34px;height:34px;cursor:pointer;font-size:15px;font-weight:700;color:#fff;display:flex;align-items:center;justify-content:center}
+#bottomnav{background:var(--surface);border-top:1px solid var(--border);display:flex;padding-bottom:var(--safe-b);flex-shrink:0}
+.nb{flex:1;padding:10px 4px 8px;border:none;background:none;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:3px;position:relative}
+.nb .ni{font-size:20px}.nb .nl{font-size:10px;font-weight:600;color:var(--text-light)}
+.nb.active .nl{color:var(--accent);font-weight:700}
+.nb.active::after{content:'';position:absolute;bottom:0;left:25%;right:25%;height:2px;background:var(--accent);border-radius:2px}
+.nbadge{position:absolute;top:6px;right:calc(50% - 16px);background:var(--red);color:#fff;border-radius:99px;font-size:9px;font-weight:800;padding:1px 5px;min-width:14px;text-align:center}
+.card{background:var(--surface);border-radius:var(--r);border:1px solid var(--border);overflow:hidden;box-shadow:var(--sh)}
+.cp{padding:14px 16px}
+.sh{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px}
+.st{font-size:11px;font-weight:700;color:var(--text-light);text-transform:uppercase;letter-spacing:.1em}
+.field{margin-bottom:14px}
+.field label{display:block;font-size:12px;font-weight:600;color:var(--text-med);margin-bottom:5px}
+.field input,.field select,.field textarea{width:100%;padding:11px 14px;font-size:15px;color:var(--text);background:var(--surface);border:1.5px solid var(--border);border-radius:var(--rsm);outline:none;transition:border-color .15s,box-shadow .15s}
+.field input:focus,.field select:focus,.field textarea:focus{border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-light)}
+.req{color:var(--red)}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:7px;cursor:pointer;font-weight:600;font-size:15px;border-radius:var(--rsm);padding:12px 20px;border:none;transition:opacity .15s,transform .1s;white-space:nowrap}
+.btn:active{transform:scale(.97)}.btn:disabled{opacity:.45;cursor:not-allowed}
+.bp{background:var(--accent);color:#fff}.bs{background:var(--surface-alt);color:var(--text);border:1px solid var(--border)}
+.bd{background:var(--red);color:#fff}.bsu{background:var(--green);color:#fff}.bg{background:transparent;color:var(--text-med)}
+.bsm{padding:7px 14px;font-size:13px;border-radius:8px}.blg{padding:15px 24px;font-size:16px;border-radius:var(--r);font-weight:700}.bfw{width:100%}
+.badge{display:inline-flex;align-items:center;padding:2px 9px;border-radius:99px;font-size:11px;font-weight:700}
+.modal-ov{position:fixed;inset:0;z-index:200;background:rgba(0,0,0,.55);display:flex;align-items:flex-end;justify-content:center}
+.modal-sh{background:var(--surface);border-radius:20px 20px 0 0;width:100%;max-width:480px;max-height:95vh;overflow:auto;box-shadow:var(--shlg);display:flex;flex-direction:column}
+.modal-hd{display:flex;align-items:center;justify-content:space-between;padding:18px 20px;border-bottom:1px solid var(--border);flex-shrink:0;position:sticky;top:0;background:var(--surface);z-index:10}
+.modal-ti{font-size:17px;font-weight:700}
+.modal-cl{background:var(--surface-alt);border:none;border-radius:99px;width:32px;height:32px;font-size:16px;cursor:pointer;display:flex;align-items:center;justify-content:center}
+.modal-bd{flex:1;overflow:auto;padding:20px}
+#toast{position:fixed;bottom:90px;left:50%;transform:translateX(-50%);padding:12px 20px;border-radius:99px;font-size:14px;font-weight:600;z-index:999;box-shadow:var(--shlg);white-space:nowrap;max-width:90vw;display:none;color:#fff}
+.dash-hero{background:linear-gradient(135deg,#1e3a8a,#1d4ed8);padding:28px 20px 40px}
+.stat-grid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;margin:0 16px 24px;margin-top:-20px;position:relative;z-index:1}
+.stat-card{background:var(--surface);border-radius:var(--r);padding:14px 10px;border:1px solid var(--border);box-shadow:var(--sh);text-align:center}
+.qa-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:28px}
+.qa-btn{background:var(--surface);border:1px solid var(--border);border-radius:var(--r);padding:14px 6px;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:6px;box-shadow:var(--sh)}
+.doc-row{background:var(--surface);border:1px solid var(--border);border-radius:var(--rsm);padding:13px 14px;display:flex;align-items:center;gap:12px;box-shadow:var(--sh);margin-bottom:8px}
+
+/* PDF viewer inline */
+#pdf-viewer-wrap{position:fixed;inset:0;z-index:300;background:#1a1a2e;display:flex;flex-direction:column}
+#pdf-viewer-bar{background:#1a1a2e;padding:14px 16px;padding-top:calc(14px + var(--safe-t));display:flex;align-items:center;justify-content:space-between;flex-shrink:0}
+#pdf-viewer-title{color:#fff;font-size:15px;font-weight:700}
+#pdf-viewer-iframe{flex:1;width:100%;border:none;background:#fff}
+#pdf-viewer-actions{background:#1a1a2e;padding:12px 16px;padding-bottom:calc(12px + var(--safe-b));display:flex;gap:10px;flex-shrink:0}
+</style>
+</head>
+<body>
+<div id="app">
+  <div id="topbar">
+    <div id="topbar-title">Tableau de bord</div>
+    <button id="topbar-av" onclick="nav('profil')">?</button>
+  </div>
+  <div id="screen"></div>
+  <nav id="bottomnav">
+    <button class="nb active" data-s="home" onclick="nav('home')"><span class="ni">⊞</span><span class="nl">Accueil</span></button>
+    <button class="nb" data-s="generate" onclick="nav('generate')"><span class="ni">⚡</span><span class="nl">Générer</span></button>
+    <button class="nb" data-s="documents" onclick="nav('documents')"><span class="ni">📄</span><span class="nl">Documents</span><span class="nbadge" id="dbadge" style="display:none"></span></button>
+    <button class="nb" data-s="biens" onclick="nav('biens')"><span class="ni">🏠</span><span class="nl">Biens</span></button>
+    <button class="nb" data-s="profil" onclick="nav('profil')"><span class="ni">⚙️</span><span class="nl">Profil</span></button>
+  </nav>
+</div>
+<div id="toast"></div>
+
+<script>
+// ── STORE ──────────────────────────────────────────────────────────────────
+const DEF={
+  bailleur:{qualite:'M et MME',nom:'DESENFANS Pauline et Florian',adresse:"13 rue d'Angleterre",cp:'45000',ville:'Orléans',email:'',telephone:''},
+  biens:[{id:'b1',adresse:'8 Ter Boulevard Guy Marie Riobé',complement:'Résidence Clos Jeanne d\'Arc',cp:'45000',ville:'Orléans',description:'Appartement 2 pièces (lot 3) et Parking extérieur (lot 104)',loyer:'550.66',charges:'38'}],
+  locataires:[{id:'l1',qualite:'MME',nom:'ISSENBECK Charlène',adresse:'8 Ter Boulevard Guy Marie Riobé',complement:'Résidence Clos Jeanne d\'Arc',cp:'45000',ville:'Orléans',email:''}],
+  documents:[]
+};
+let S=DEF;
+try{const r=localStorage.getItem('gl_v5');if(r)S=JSON.parse(r);}catch(e){}
+function save(){try{localStorage.setItem('gl_v5',JSON.stringify(S));}catch(e){}updateUI();}
+function updateUI(){
+  const b=document.getElementById('dbadge');if(b){const n=S.documents.length;b.textContent=n;b.style.display=n>0?'':'none';}
+  const av=document.getElementById('topbar-av');if(av)av.textContent=S.bailleur.nom?S.bailleur.nom.charAt(0).toUpperCase():'?';
+}
+
+// ── UTILS ──────────────────────────────────────────────────────────────────
+const MOIS=['','Janvier','Février','Mars','Avril','Mai','Juin','Juillet','Août','Septembre','Octobre','Novembre','Décembre'];
+function uid(){return Math.random().toString(36).slice(2,10);}
+function fmt(v){return(parseFloat(v)||0).toFixed(2).replace('.',',');}
+function todayFR(){return new Date().toLocaleDateString('fr-FR',{day:'numeric',month:'long',year:'numeric'});}
+function pad(n){return String(n).padStart(2,'0');}
+function lastDay(m,y){return new Date(y,m,0).getDate();}
+function ml(n){
+  const u=['','un','deux','trois','quatre','cinq','six','sept','huit','neuf','dix','onze','douze','treize','quatorze','quinze','seize','dix-sept','dix-huit','dix-neuf'];
+  const d=['','','vingt','trente','quarante','cinquante','soixante','soixante','quatre-vingt','quatre-vingt'];
+  function b(x){if(x<20)return u[x];const dz=Math.floor(x/10),un=x%10;if(dz===7||dz===9)return d[dz]+(un===1?'-et-':'-')+u[10+un];if(dz===8)return'quatre-vingt'+(un?'-'+u[un]:'s');return d[dz]+(un===1&&dz<8?'-et-un':un?'-'+u[un]:'');}
+  if(n===0)return'zéro';if(n<100)return b(n);
+  if(n<1000){const h=Math.floor(n/100),r=n%100;return(h===1?'cent':u[h]+'-cent'+(r?'':'s'))+(r?'-'+b(r):'');}
+  const m2=Math.floor(n/1000),r=n%1000;return(m2===1?'mille':ml(m2)+'-mille')+(r?'-'+ml(r):'');
+}
+function montantLettres(v){
+  const t=parseFloat(v)||0,e=Math.floor(t),c=Math.round((t-e)*100);
+  return ml(e)+' euro'+(e>1?'s':'')+(c>0?' et '+ml(c)+' centime'+(c>1?'s':''):'');
+}
+
+// ── NAV ────────────────────────────────────────────────────────────────────
+let curScreen='home',curParams={};
+const TITLES={home:'Tableau de bord',generate:'Nouveau document',documents:'Mes documents',biens:'Mes biens',locataires:'Mes locataires',profil:'Mon profil'};
+function nav(s,p={}){
+  curScreen=s;curParams=p;
+  document.getElementById('topbar-title').textContent=TITLES[s]||s;
+  document.querySelectorAll('.nb').forEach(b=>b.classList.toggle('active',b.dataset.s===s));
+  render();document.getElementById('screen').scrollTop=0;
+}
+function render(){
+  const el=document.getElementById('screen');el.innerHTML='';
+  ({home:rHome,generate:rGenerate,documents:rDocuments,biens:rBiens,locataires:rLocataires,profil:rProfil}[curScreen]||rHome)(el);
+  updateUI();
+}
+
+// ── TOAST & MODAL ──────────────────────────────────────────────────────────
+let tt;
+function toast(m,t='success'){
+  const el=document.getElementById('toast');el.textContent=m;
+  el.style.background=t==='success'?'#15803d':t==='error'?'#dc2626':'#1c4ed8';
+  el.style.display='block';clearTimeout(tt);tt=setTimeout(()=>el.style.display='none',2800);
+}
+function openModal(title,html,cb){
+  closeModal();
+  const ov=document.createElement('div');ov.className='modal-ov';ov.id='mov';
+  ov.innerHTML=`<div class="modal-sh"><div class="modal-hd"><span class="modal-ti">${title}</span><button class="modal-cl" onclick="closeModal()">✕</button></div><div class="modal-bd" id="mbd">${html}</div></div>`;
+  ov.addEventListener('click',e=>{if(e.target===ov)closeModal();});
+  document.body.appendChild(ov);if(cb)cb();
+}
+function closeModal(){const m=document.getElementById('mov');if(m)m.remove();}
+
+function showPDF(html, docData, emailAddr, emailSubject, emailBody, aperçuOnly) {
+  closeModal();
+
+  const printStyle = `<style id="gl-print-style">
+@media print{
+  @page{margin:0;size:A4;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+}
+</style>`;
+  const fullHtml = html.replace('</head>', printStyle + '</head>');
+
+  function slugify(s){ return s.normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-zA-Z0-9]+/g,'_').replace(/^_|_$/g,''); }
+  const filename = emailSubject ? slugify(emailSubject)+'.pdf' : 'document.pdf';
+
+  window._pdfHtml = fullHtml;
+  window._pdfDocData = docData;
+  window._pdfEmail = emailAddr;
+  window._pdfSubject = emailSubject;
+  window._pdfBody = emailBody;
+  window._pdfFilename = filename;
+
+  const titreViewer = emailSubject ? emailSubject.replace(/_/g,' ') : 'Aperçu';
+
+  const sw = window.innerWidth;
+  const scale = parseFloat((sw / 794).toFixed(4));
+
+  const aperçuHTML = fullHtml
+    .replace('<head>', `<head><meta name="viewport" content="width=${sw}">`)
+    .replace('<body>', `<body style="margin:0;padding:0;transform-origin:top left;transform:scale(${scale});width:794px;overflow:hidden">`);
+
+  // Supprime un viewer existant si présent
+  const old = document.getElementById('pdf-viewer-wrap');
+  if(old) old.remove();
+
+  const viewer = document.createElement('div');
+  viewer.id = 'pdf-viewer-wrap';
+  viewer.style.cssText = 'position:fixed;inset:0;z-index:9999;background:#1a1a2e;display:flex;flex-direction:column';
+
+  const safeTop = 'env(safe-area-inset-top, 0px)';
+  const safeBot = 'env(safe-area-inset-bottom, 0px)';
+
+  // Hauteur initiale estimée — sera ajustée après chargement de l'iframe
+  const initH = Math.round(1123 * scale);
+
+  viewer.innerHTML =
+    `<div style="display:flex;align-items:center;gap:10px;padding:14px 16px;padding-top:calc(14px + ${safeTop});background:#1a1a2e;flex-shrink:0">
+      <span style="font-size:12px;color:#fff;font-weight:700;flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">📋 ${titreViewer}</span>
+      <button id="pdf-close-btn" style="background:rgba(255,255,255,.2);border:none;color:#fff;border-radius:8px;padding:10px 16px;font-size:15px;font-weight:700;cursor:pointer;flex-shrink:0;min-width:44px;min-height:44px">✕</button>
+    </div>
+    <div id="pdf-scroll-zone" style="flex:1;overflow-y:auto;overflow-x:hidden;-webkit-overflow-scrolling:touch;background:#f0f0f0">
+      <iframe id="pdf-viewer-iframe" style="width:${sw}px;height:${initH}px;border:none;background:#fff;display:block" scrolling="no"></iframe>
+    </div>
+    <div style="display:flex;gap:10px;padding:12px 16px;padding-bottom:calc(12px + ${safeBot});background:#1a1a2e;flex-shrink:0">
+      ${!aperçuOnly
+        ? `<button onclick="openDocInTab()" style="flex:1;color:#fff;background:#15803d;border:none;border-radius:10px;padding:13px 12px;font-size:14px;font-weight:700;cursor:pointer;font-family:inherit">📄 Générer PDF</button>
+           <button onclick="openMailClient()" style="flex:2;color:#fff;background:#1c4ed8;border:none;border-radius:10px;padding:13px 12px;font-size:14px;font-weight:700;cursor:pointer;font-family:inherit">✉️ Envoyer par mail</button>`
+        : `<button onclick="closePDFViewer()" style="width:100%;color:#fff;background:rgba(255,255,255,.15);border:1px solid rgba(255,255,255,.2);border-radius:10px;padding:14px;font-size:15px;font-weight:700;cursor:pointer;font-family:inherit">✕ Fermer</button>`
+      }
+    </div>`;
+
+  document.body.appendChild(viewer);
+  document.getElementById('pdf-close-btn').addEventListener('click', closePDFViewer);
+
+  const iframe = document.getElementById('pdf-viewer-iframe');
+  iframe.contentDocument.open();
+  iframe.contentDocument.write(aperçuHTML);
+  iframe.contentDocument.close();
+
+  // Ajuste la hauteur de l'iframe au vrai contenu après rendu
+  setTimeout(() => {
+    try {
+      const realH = iframe.contentDocument.body.scrollHeight;
+      const scaledRealH = Math.round(realH * scale);
+      iframe.style.height = scaledRealH + 'px';
+    } catch(e){}
+  }, 300);
+}
+
+function openDocInTab() {
+  const titre = window._pdfFilename
+    ? window._pdfFilename.replace('.pdf','')
+    : (window._pdfSubject || 'Quittance');
+
+  const appUrl = window.location.href;
+  const boutonRetour = `
+<style>
+#gl-bar{position:fixed;top:0;left:0;right:0;background:#1a1a2e;padding:12px 16px;
+  padding-top:calc(12px + env(safe-area-inset-top,0px));
+  display:flex;align-items:center;justify-content:space-between;z-index:9999;gap:10px}
+#gl-bar button{border:none;border-radius:8px;padding:10px 16px;font-size:14px;
+  font-weight:700;cursor:pointer;font-family:system-ui,sans-serif;min-height:44px}
+.gl-print{background:#15803d;color:#fff}
+.gl-back{background:rgba(255,255,255,.2);color:#fff}
+body{margin-top:calc(54px + env(safe-area-inset-top,0px))}
+@media print{#gl-bar{display:none!important}body{margin-top:0!important}}
+</style>
+<div id="gl-bar">
+  <button class="gl-print" onclick="window.print()">🖨️ Imprimer / PDF</button>
+  <button class="gl-back" onclick="window.close()">← Revenir</button>
+</div>`;
+
+  const htmlFinal = window._pdfHtml
+    .replace(/<title>[^<]*<\/title>/i, `<title>${titre}</title>`)
+    .replace('<body>', '<body>' + boutonRetour);
+
+  // Garde les données en mémoire pour réafficher l'aperçu au retour
+  window._pendingPdfData = {
+    html: window._pdfHtml,
+    docData: window._pdfDocData,
+    email: window._pdfEmail,
+    subject: window._pdfSubject,
+    body: window._pdfBody,
+    filename: window._pdfFilename,
+  };
+
+  const w = window.open('', '_blank');
+  if (w) {
+    w.document.open();
+    w.document.write(htmlFinal);
+    w.document.close();
+    setTimeout(() => { try { w.print(); } catch(e){} }, 600);
+  }
+
+  // Ferme le viewer pendant l'impression
+  closePDFViewer();
+
+  // Quand l'utilisateur revient sur l'app (onglet redevient visible),
+  // on réaffiche l'aperçu avec les données sauvegardées
+  function onReturn() {
+    if (!document.hidden && window._pendingPdfData) {
+      const d = window._pendingPdfData;
+      window._pendingPdfData = null;
+      window._pdfHtml = d.html;
+      window._pdfDocData = d.docData;
+      window._pdfEmail = d.email;
+      window._pdfSubject = d.subject;
+      window._pdfBody = d.body;
+      window._pdfFilename = d.filename;
+      showPDF(d.html, d.docData, d.email, d.subject, d.body, false);
+      document.removeEventListener('visibilitychange', onReturn);
+    }
+  }
+  document.addEventListener('visibilitychange', onReturn);
+}
+
+function closePDFViewer() {
+  const v = document.getElementById('pdf-viewer-wrap');
+  if(v) v.remove();
+}
+
+function openMailClient() {
+  if (!window._pdfEmail) { toast('E-mail du locataire manquant','error'); return; }
+
+  if (window._pdfDocData) {
+    S.documents = [window._pdfDocData, ...S.documents];
+    save();
+  }
+
+  const bcc = S.bailleur.bcc ? `&bcc=${encodeURIComponent(S.bailleur.bcc)}` : '';
+  const mailto = `mailto:${encodeURIComponent(window._pdfEmail)}?subject=${encodeURIComponent(window._pdfSubject||'')}${bcc}&body=${encodeURIComponent(window._pdfBody||'')}`;
+  window.location.href = mailto;
+
+  toast('Mail ouvert ✓ — joignez le PDF depuis vos Fichiers', 'success');
+  closePDFViewer();
+  nav('documents');
+}
+
+// ── PDF TEMPLATE ──────────────────────────────────────────────────────────
+function buildPDF(qM,qA,aM,aA,bailleur,locataire,bien,lignesQ,lignesA,dateEm){
+  // lignesQ et lignesA sont des tableaux [{label, montant}]
+  const totalQ=lignesQ.reduce((s,l)=>s+(parseFloat(l.montant)||0),0);
+  const totalA=lignesA.reduce((s,l)=>s+(parseFloat(l.montant)||0),0);
+  const qD1=`01/${pad(qM)}/${qA}`,qD2=`${pad(lastDay(qM,qA))}/${pad(qM)}/${qA}`;
+  const aD1=`01/${pad(aM)}/${aA}`,aD2=`${pad(lastDay(aM,aA))}/${pad(aM)}/${aA}`;
+  const bHTML=[bien.adresse,bien.complement,`${bien.cp} ${bien.ville}`].filter(Boolean).join('<br>');
+  return`<!DOCTYPE html><html lang="fr"><head><meta charset="UTF-8">
+<title>Quittance ${MOIS[qM]} ${qA}</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+html,body{width:794px;background:#fff}
+.pw{min-height:1060px;display:flex;flex-direction:column;padding:32px 44px}
+.ct{flex:1}
+</style>
+</head><body>
+<div class="pw"><div class="ct">
+
+<div style="float:right;text-align:right;font-family:Arial,Helvetica,sans-serif;font-size:12px;color:#111;line-height:1.6">${locataire.qualite?`<span style="font-family:Arial,Helvetica,sans-serif;font-size:12px">${locataire.qualite} </span>`:''}<strong style="font-family:Arial,Helvetica,sans-serif;font-size:12px;font-weight:700">${locataire.nom}</strong><br><span style="font-family:Arial,Helvetica,sans-serif;font-size:12px">${locataire.adresse||''}</span><br>${locataire.complement?`<span style="font-family:Arial,Helvetica,sans-serif;font-size:12px">${locataire.complement}</span><br>`:''}<span style="font-family:Arial,Helvetica,sans-serif;font-size:12px">${locataire.cp||''} ${locataire.ville||''}</span></div>
+
+<div style="font-family:Arial,Helvetica,sans-serif;font-size:12px;color:#111;line-height:1.6;margin-bottom:5px">${bailleur.qualite?`<span style="font-family:Arial,Helvetica,sans-serif;font-size:12px">${bailleur.qualite} </span>`:''}<strong style="font-family:Arial,Helvetica,sans-serif;font-size:12px;font-weight:700">${bailleur.nom}</strong><br><span style="font-family:Arial,Helvetica,sans-serif;font-size:12px">${bailleur.adresse||''}</span><br><span style="font-family:Arial,Helvetica,sans-serif;font-size:12px">${bailleur.cp||''} ${bailleur.ville||''}</span></div>
+
+<div style="clear:both;text-align:right;font-family:Arial,Helvetica,sans-serif;font-size:12px;color:#111;margin:8px 0 16px">Fait à ${bailleur.ville||'…'} le ${dateEm}</div>
+
+<div style="font-family:Georgia,'Times New Roman',serif;font-size:15px;font-weight:700;text-decoration:underline;margin-bottom:10px;color:#0f2d6e">QUITTANCE</div>
+
+<div style="font-family:Arial,Helvetica,sans-serif;font-size:12px;color:#111;line-height:1.75;margin-bottom:12px;text-align:justify">Je soussigné <span style="font-family:Arial,Helvetica,sans-serif;font-size:12px">${bailleur.nom}</span> propriétaire du logement désigné ci-dessous, déclare avoir reçu de <span style="font-family:Arial,Helvetica,sans-serif;font-size:12px">${locataire.qualite?locataire.qualite+' ':''}</span><strong style="font-family:Arial,Helvetica,sans-serif;font-size:12px;font-weight:700">${locataire.nom}</strong> la somme de <strong style="font-family:Arial,Helvetica,sans-serif;font-size:12px;font-weight:700">${montantLettres(totalQ)}</strong> au titre du paiement du loyer et des charges pour la période de location du ${qD1} au ${qD2} et lui en donne quittance, sous réserve de tous mes droits.</div>
+
+<table style="width:100%;border-collapse:collapse;margin-bottom:10px">
+  <tr><td colspan="2" style="font-family:Arial,Helvetica,sans-serif;font-size:12px;color:#111;padding:7px 12px;border:1px solid #bbb;text-align:center;font-weight:700;line-height:1.65"><strong style="font-family:Arial,Helvetica,sans-serif;font-size:12px">Période</strong> : du ${qD1} au ${qD2}<br><strong style="font-family:Arial,Helvetica,sans-serif;font-size:12px">Adresse de la location</strong> :<br>${bien.description?`<span style="font-family:Arial,Helvetica,sans-serif;font-size:12px">${bien.description}</span><br>`:''}<span style="font-family:Arial,Helvetica,sans-serif;font-size:12px">${bHTML}</span></td></tr>
+  ${lignesQ.map(l=>`<tr><td style="font-family:Arial,Helvetica,sans-serif;font-size:12px;color:#111;padding:6px 12px;border:1px solid #bbb">${l.label}</td><td style="font-family:Arial,Helvetica,sans-serif;font-size:12px;color:#111;padding:6px 12px;border:1px solid #bbb;text-align:right;width:100px;font-weight:600">${fmt(l.montant)} €</td></tr>`).join('')}
+  <tr><td style="font-family:Arial,Helvetica,sans-serif;font-size:12px;color:#111;padding:6px 12px;border:1px solid #bbb;font-weight:700"><strong style="font-family:Arial,Helvetica,sans-serif;font-size:12px">Total de la période</strong></td><td style="font-family:Arial,Helvetica,sans-serif;font-size:12px;color:#111;padding:6px 12px;border:1px solid #bbb;text-align:right;width:100px;font-weight:700"><strong style="font-family:Arial,Helvetica,sans-serif;font-size:12px">${fmt(totalQ)} €</strong></td></tr>
+</table>
+
+<div style="text-align:right;margin:5px 0 10px;font-family:'Brush Script MT','Comic Sans MS',cursive;font-size:24px;color:#0f2d6e;font-style:italic">${bailleur.nom}</div>
+<hr style="border:none;border-top:2px solid #111;margin:10px 0">
+
+<div style="font-family:Georgia,'Times New Roman',serif;font-size:15px;font-weight:700;text-decoration:underline;margin-bottom:10px;color:#0f2d6e">AVIS D'ÉCHÉANCE</div>
+
+<table style="width:100%;border-collapse:collapse;margin-bottom:10px">
+  <tr><td colspan="2" style="font-family:Arial,Helvetica,sans-serif;font-size:12px;color:#111;padding:7px 12px;border:1px solid #bbb;text-align:center;font-weight:700;line-height:1.65"><strong style="font-family:Arial,Helvetica,sans-serif;font-size:12px">Période</strong> : du ${aD1} au ${aD2}<br><strong style="font-family:Arial,Helvetica,sans-serif;font-size:12px">Adresse de la location</strong> :<br>${bien.description?`<span style="font-family:Arial,Helvetica,sans-serif;font-size:12px">${bien.description}</span><br>`:''}<span style="font-family:Arial,Helvetica,sans-serif;font-size:12px">${bHTML}</span></td></tr>
+  ${lignesA.map(l=>`<tr><td style="font-family:Arial,Helvetica,sans-serif;font-size:12px;color:#111;padding:6px 12px;border:1px solid #bbb">${l.label}</td><td style="font-family:Arial,Helvetica,sans-serif;font-size:12px;color:#111;padding:6px 12px;border:1px solid #bbb;text-align:right;width:100px;font-weight:600">${fmt(l.montant)} €</td></tr>`).join('')}
+  <tr><td style="font-family:Arial,Helvetica,sans-serif;font-size:12px;color:#111;padding:6px 12px;border:1px solid #bbb;font-weight:700"><strong style="font-family:Arial,Helvetica,sans-serif;font-size:12px">Total à payer</strong></td><td style="font-family:Arial,Helvetica,sans-serif;font-size:12px;color:#111;padding:6px 12px;border:1px solid #bbb;text-align:right;width:100px;font-weight:700"><strong style="font-family:Arial,Helvetica,sans-serif;font-size:12px">${fmt(totalA)} €</strong></td></tr>
+</table>
+
+<div style="font-family:Arial,Helvetica,sans-serif;font-size:12px;color:#111;margin-top:8px">Paiement exigible le : ${aD1}</div>
+<div style="font-family:Arial,Helvetica,sans-serif;font-size:10px;color:#555;margin-top:5px;font-style:italic;line-height:1.5">Cet avis est une demande de paiement.<br>Il ne peut en aucun cas servir de quittance de loyer.</div>
+
+</div>
+<div style="font-family:Arial,Helvetica,sans-serif;font-size:8px;color:#bbb;text-align:left;padding-top:6px"> </div>
+</div>
+</body></html>`;
+}
+
+// ── GENERATE ───────────────────────────────────────────────────────────────
+let G={};
+// Génère le HTML des lignes de montants — défini en dehors pour éviter les conflits de backticks
+function lignesHTML(lignes, prefix){
+  return lignes.map((l,i)=>[
+    '<div style="display:grid;grid-template-columns:1fr auto auto;gap:8px;align-items:center;margin-bottom:8px">',
+    '<input value="'+l.label.replace(/"/g,'&quot;')+'" placeholder="Nature (ex: Régularisation)" oninput="G.'+prefix+'['+i+'].label=this.value"',
+    ' style="padding:9px 12px;border:1.5px solid var(--border);border-radius:var(--rsm);font-size:14px;font-family:inherit;outline:none">',
+    '<input type="number" step="0.01" value="'+l.montant+'" placeholder="0.00" oninput="G.'+prefix+'['+i+'].montant=this.value;gUpdateTotals()"',
+    ' style="width:90px;padding:9px 12px;border:1.5px solid var(--border);border-radius:var(--rsm);font-size:14px;font-family:inherit;outline:none">',
+    '<button onclick="G.'+prefix+'.splice('+i+',1);gUpdateTotals();render()"',
+    ' style="background:var(--red-light);border:1px solid #fca5a5;color:var(--red);border-radius:8px;padding:8px 10px;font-size:16px;cursor:pointer">🗑</button>',
+    '</div>'
+  ].join('')).join('');
+}
+
+function rGenerate(el){
+  const now=new Date();
+  const qM=now.getMonth()===0?12:now.getMonth(),qA=now.getMonth()===0?now.getFullYear()-1:now.getFullYear();
+  const aM=now.getMonth()+1,aA=now.getFullYear();
+  if(!G.qMois){G.qMois=qM;G.qAnnee=qA;G.aMois=aM;G.aAnnee=aA;}
+  if(!G.bienId&&S.biens[0]){G.bienId=S.biens[0].id;gAutoFill();}
+  if(!G.locId&&S.locataires[0])G.locId=S.locataires[0].id;
+  if(!G.dateEm)G.dateEm=pad(now.getDate())+'/'+pad(now.getMonth()+1)+'/'+now.getFullYear();
+
+  if(S.biens.length===0||S.locataires.length===0){
+    el.innerHTML=`<div style="padding:16px"><div class="card"><div style="text-align:center;padding:48px 24px"><div style="font-size:48px;margin-bottom:12px">⚠️</div><div style="font-size:16px;font-weight:700;margin-bottom:8px">Configuration requise</div><div style="font-size:14px;color:var(--text-light);margin-bottom:20px">${S.biens.length===0?"Ajoutez d'abord un bien.":"Ajoutez d'abord un locataire."}</div><div style="display:flex;gap:10px;justify-content:center">${S.biens.length===0?'<button class="btn bp" onclick="nav(\'biens\')">🏠 Bien</button>':''}${S.locataires.length===0?'<button class="btn bp" onclick="nav(\'locataires\')">👤 Locataire</button>':''}</div></div></div></div>`;
+    return;
+  }
+
+  const annees=[qA-1,qA,qA+1,qA+2];
+  if(!G.lignesQ) G.lignesQ=[{label:'Loyer (hors charges)',montant:G.loyer||''},{label:'Charges',montant:G.charges||''}];
+  if(!G.lignesA) G.lignesA=[{label:'Loyer (hors charges)',montant:G.loyer||''},{label:'Charges',montant:G.charges||''}];
+  const totalQ=G.lignesQ.reduce((s,l)=>s+(parseFloat(l.montant)||0),0);
+  const totalA=G.lignesA.reduce((s,l)=>s+(parseFloat(l.montant)||0),0);
+
+  const mQ=MOIS.slice(1).map((m,i)=>'<option value="'+(i+1)+'"'+(G.qMois===i+1?' selected':'')+'>'+m+'</option>').join('');
+  const mA=MOIS.slice(1).map((m,i)=>'<option value="'+(i+1)+'"'+(G.aMois===i+1?' selected':'')+'>'+m+'</option>').join('');
+  const aQ=annees.map(a=>'<option value="'+a+'"'+(G.qAnnee===a?' selected':'')+'>'+a+'</option>').join('');
+  const aA2=annees.map(a=>'<option value="'+a+'"'+(G.aAnnee===a?' selected':'')+'>'+a+'</option>').join('');
+  const bO=S.biens.map(b=>'<option value="'+b.id+'"'+(G.bienId===b.id?' selected':'')+'>'+b.adresse+'</option>').join('');
+  const lO=S.locataires.map(l=>'<option value="'+l.id+'"'+(G.locId===l.id?' selected':'')+'>'+(l.qualite||'')+' '+l.nom+'</option>').join('');
+  el.innerHTML=
+    '<div style="padding:0 16px 40px">'+
+    '<div style="background:var(--accent-light);border:1px solid #bfdbfe;border-radius:var(--r);padding:13px 16px;margin-bottom:18px;font-size:13px;color:#1e40af">'+
+    '📋 <strong>Format :</strong> quittance du mois réglé + avis du mois à venir sur un seul document.</div>'+
+    '<div class="card" style="margin-bottom:14px"><div class="cp">'+
+    '<div class="sh"><span class="st">Quittance — mois réglé</span></div>'+
+    '<div style="display:grid;grid-template-columns:1fr 1fr;gap:12px">'+
+    '<div class="field"><label>Mois</label><select onchange="G.qMois=+this.value;gRefreshBtn()">'+mQ+'</select></div>'+
+    '<div class="field"><label>Année</label><select onchange="G.qAnnee=+this.value;gRefreshBtn()">'+aQ+'</select></div>'+
+    '</div></div></div>'+
+    '<div class="card" style="margin-bottom:14px"><div class="cp">'+
+    '<div class="sh"><span class="st">Avis d\u2019\u00e9ch\u00e9ance \u2014 mois \u00e0 venir</span></div>'+
+    '<div style="display:grid;grid-template-columns:1fr 1fr;gap:12px">'+
+    '<div class="field"><label>Mois</label><select onchange="G.aMois=+this.value;gRefreshBtn()">'+mA+'</select></div>'+
+    '<div class="field"><label>Année</label><select onchange="G.aAnnee=+this.value;gRefreshBtn()">'+aA2+'</select></div>'+
+    '</div></div></div>'+
+    '<div class="card" style="margin-bottom:14px"><div class="cp">'+
+    '<div class="sh"><span class="st">Bien &amp; Locataire</span></div>'+
+    '<div class="field"><label>Bien loué</label><select onchange="G.bienId=this.value;gAutoFill()">'+bO+'</select></div>'+
+    '<div class="field" style="margin-bottom:0"><label>Locataire</label><select onchange="G.locId=this.value">'+lO+'</select></div>'+
+    '</div></div>'+
+    '<div class="card" style="margin-bottom:14px"><div class="cp">'+
+    '<div class="sh"><span class="st">Lignes quittance</span>'+
+    '<button class="btn bp bsm" onclick="G.lignesQ.push({label:\'\',montant:\'\'});render()">＋ Ligne</button></div>'+
+    lignesHTML(G.lignesQ,'lignesQ')+
+    '<div style="background:var(--green-light);border:1px solid #86efac;border-radius:var(--rsm);padding:10px 14px;display:flex;justify-content:space-between;align-items:center;margin-top:4px">'+
+    '<span style="font-size:13px;font-weight:600;color:var(--green)">Total quittance</span>'+
+    '<span id="g-totalQ" style="font-size:18px;font-weight:800;color:var(--green)">'+fmt(totalQ)+' €</span></div>'+
+    '</div></div>'+
+    '<div class="card" style="margin-bottom:14px"><div class="cp">'+
+    '<div class="sh"><span class="st">Lignes avis d\u2019\u00e9ch\u00e9ance</span>'+
+    '<button class="btn bp bsm" onclick="G.lignesA.push({label:\'\',montant:\'\'});render()">＋ Ligne</button></div>'+
+    lignesHTML(G.lignesA,'lignesA')+
+    '<div style="background:var(--amber-light);border:1px solid #fcd34d;border-radius:var(--rsm);padding:10px 14px;display:flex;justify-content:space-between;align-items:center;margin-top:4px">'+
+    '<span style="font-size:13px;font-weight:600;color:var(--amber)">Total avis</span>'+
+    '<span id="g-totalA" style="font-size:18px;font-weight:800;color:var(--amber)">'+fmt(totalA)+' €</span></div>'+
+    '</div></div>'+
+    '<div class="card" style="margin-bottom:20px"><div class="cp">'+
+    '<div class="sh"><span class="st">Date d\u2019\u00e9mission</span></div>'+
+    '<div class="field" style="margin-bottom:0"><label>Fait à … le (JJ/MM/AAAA)</label>'+
+    '<input id="g-date" value="'+G.dateEm+'" placeholder="20/04/2026" oninput="G.dateEm=this.value"></div>'+
+    '</div></div>'+
+    '<button class="btn bp blg bfw" id="g-btn" onclick="gGenerate()" '+(!G.lignesQ[0]?.montant?'disabled':'')+' style="background:linear-gradient(135deg,#1c4ed8,#7c3aed)">'+
+    '⚡ Générer · Quittance '+MOIS[G.qMois]+' + Avis '+MOIS[G.aMois]+' '+G.aAnnee+
+    '</button></div>';
+}
+
+function gAutoFill(){
+  const b=S.biens.find(x=>x.id===G.bienId);
+  if(b){
+    G.loyer=b.loyer||''; G.charges=b.charges||'';
+    G.lignesQ=[{label:'Loyer (hors charges)',montant:b.loyer||''},{label:'Charges',montant:b.charges||''}];
+    G.lignesA=[{label:'Loyer (hors charges)',montant:b.loyer||''},{label:'Charges',montant:b.charges||''}];
+    render();
+  }
+}
+function gUpdateTotals(){
+  const tQ=G.lignesQ.reduce((s,l)=>s+(parseFloat(l.montant)||0),0);
+  const tA=G.lignesA.reduce((s,l)=>s+(parseFloat(l.montant)||0),0);
+  const elQ=document.getElementById('g-totalQ');if(elQ)elQ.textContent=fmt(tQ)+' €';
+  const elA=document.getElementById('g-totalA');if(elA)elA.textContent=fmt(tA)+' €';
+  const btn=document.getElementById('g-btn');if(btn)btn.disabled=!G.lignesQ[0]?.montant;
+}
+// kept for compat
+function gUpdateTotal(){ gUpdateTotals(); }
+function gRefreshBtn(){
+  const btn=document.getElementById('g-btn');
+  if(btn)btn.textContent=`⚡ Générer · Quittance ${MOIS[G.qMois]} + Avis ${MOIS[G.aMois]} ${G.aAnnee}`;
+}
+
+function gGenerate(){
+  const loc=S.locataires.find(l=>l.id===G.locId);
+  const bien=S.biens.find(b=>b.id===G.bienId);
+  if(!loc||!bien||!G.lignesQ[0]?.montant)return;
+  const totalQ=G.lignesQ.reduce((s,l)=>s+(parseFloat(l.montant)||0),0);
+  const totalA=G.lignesA.reduce((s,l)=>s+(parseFloat(l.montant)||0),0);
+  const html=buildPDF(G.qMois,G.qAnnee,G.aMois,G.aAnnee,S.bailleur,loc,bien,G.lignesQ,G.lignesA,G.dateEm);
+  const subject='Quittance_'+MOIS[G.qMois]+'_'+G.qAnnee+'_et_Avis_'+MOIS[G.aMois]+'_'+G.aAnnee;
+  const subjectMail='Quittance '+MOIS[G.qMois]+' '+G.qAnnee+' & Avis '+MOIS[G.aMois]+' '+G.aAnnee;
+  const civilite=loc.qualite==='MME'?'Madame':loc.qualite==='M.'?'Monsieur':'Madame, Monsieur';
+  const nomFamille=loc.nom.split(' ')[0];
+  const civiliteBailleur=S.bailleur.qualite==='MME'?'Madame':S.bailleur.qualite==='M.'?'Monsieur':'Monsieur et Madame';
+  const moisQ=MOIS[G.qMois].toLowerCase();
+  const prefixeQ=G.qMois===4||G.qMois===8?'d\'':'de ';
+  const heure = new Date().getHours();
+  const salut = heure >= 18 ? 'Bonsoir' : 'Bonjour';
+  const body=`${salut} ${civilite} ${nomFamille},\n\nVeuillez trouver en pièce jointe votre quittance du mois ${prefixeQ}${moisQ} et l'avis d'échéance du loyer de ${MOIS[G.aMois].toLowerCase()} ${G.aAnnee}.\n\nNous restons à votre disposition pour toute question ou information complémentaire.\n\nBien cordialement,\n\n${civiliteBailleur} ${S.bailleur.nom}`;
+  const docData={id:uid(),qMois:G.qMois,qAnnee:G.qAnnee,aMois:G.aMois,aAnnee:G.aAnnee,bienId:G.bienId,locataireId:G.locId,lignesQ:G.lignesQ,lignesA:G.lignesA,total:totalQ,createdAt:Date.now()};
+  showPDF(html,docData,loc.email,subjectMail,body, false);
+}
+
+// ── DASHBOARD ──────────────────────────────────────────────────────────────
+function rHome(el){
+  const totalLoyer=S.biens.reduce((s,b)=>s+(parseFloat(b.loyer)||0)+(parseFloat(b.charges)||0),0);
+  const recent=[...S.documents].sort((a,b)=>b.createdAt-a.createdAt).slice(0,4);
+  el.innerHTML=`
+<div class="dash-hero">
+  <div style="font-size:13px;color:#93c5fd;font-weight:500;margin-bottom:4px">Bonjour 👋</div>
+  <div style="font-size:22px;font-weight:800;color:#fff;margin-bottom:2px">${S.bailleur.nom||'Mon espace bailleur'}</div>
+  <div style="font-size:13px;color:#93c5fd">${todayFR()}</div>
+</div>
+<div class="stat-grid">
+  <div class="stat-card"><div style="font-size:22px;margin-bottom:4px">🏠</div><div style="font-size:20px;font-weight:800;color:#1d4ed8">${S.biens.length}</div><div style="font-size:10px;color:var(--text-light);text-transform:uppercase">Biens</div></div>
+  <div class="stat-card"><div style="font-size:22px;margin-bottom:4px">💶</div><div style="font-size:13px;font-weight:800;color:#15803d">${fmt(totalLoyer)} €</div><div style="font-size:10px;color:var(--text-light);text-transform:uppercase">/ mois</div></div>
+  <div class="stat-card"><div style="font-size:22px;margin-bottom:4px">📄</div><div style="font-size:20px;font-weight:800;color:#7c3aed">${S.documents.length}</div><div style="font-size:10px;color:var(--text-light);text-transform:uppercase">Documents</div></div>
+</div>
+<div style="padding:0 16px">
+<div class="sh"><span class="st">Actions rapides</span></div>
+<div class="qa-grid">
+  <button class="qa-btn" onclick="nav('generate')"><span style="font-size:24px;background:#eff6ff;border-radius:10px;padding:6px 8px">📋</span><span style="font-size:11px;font-weight:600;color:var(--text-med)">Générer</span></button>
+  <button class="qa-btn" onclick="nav('biens')"><span style="font-size:24px;background:#f0fdf4;border-radius:10px;padding:6px 8px">🏠</span><span style="font-size:11px;font-weight:600;color:var(--text-med)">Biens</span></button>
+  <button class="qa-btn" onclick="nav('locataires')"><span style="font-size:24px;background:#f5f3ff;border-radius:10px;padding:6px 8px">👤</span><span style="font-size:11px;font-weight:600;color:var(--text-med)">Locataires</span></button>
+  <button class="qa-btn" onclick="nav('documents')"><span style="font-size:24px;background:#fef2f2;border-radius:10px;padding:6px 8px">📄</span><span style="font-size:11px;font-weight:600;color:var(--text-med)">Documents</span></button>
+</div>
+<div class="sh"><span class="st">Documents récents</span>${S.documents.length>0?'<button class="btn bg" style="font-size:13px;padding:4px 8px" onclick="nav(\'documents\')">Tout voir →</button>':''}</div>
+${recent.length===0
+  ?`<div class="card"><div style="text-align:center;padding:40px 24px"><div style="font-size:40px;margin-bottom:10px">📄</div><div style="font-size:15px;font-weight:700;margin-bottom:6px">Aucun document</div><div style="font-size:13px;color:var(--text-light);margin-bottom:16px">Générez votre première quittance !</div><button class="btn bp" onclick="nav('generate')">⚡ Générer</button></div></div>`
+  :recent.map(doc=>{
+    const loc=S.locataires.find(l=>l.id===doc.locataireId);
+    return`<div class="doc-row"><span style="font-size:24px">📋</span>
+    <div style="flex:1;min-width:0"><div style="font-size:14px;font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">Quittance ${MOIS[doc.qMois]} + Avis ${MOIS[doc.aMois]} ${doc.aAnnee}</div>
+    <div style="font-size:12px;color:var(--text-light)">${loc?.nom||'—'}</div></div>
+    <span style="font-size:14px;font-weight:700;color:var(--green)">${fmt(doc.total)} €</span></div>`;
+  }).join('')}
+</div>`;
+}
+
+// ── BIENS ──────────────────────────────────────────────────────────────────
+function rBiens(el){
+  el.innerHTML=`<div style="padding:0 16px 40px">
+<div style="margin-bottom:16px"><button class="btn bp bfw" onclick="openBienForm()">＋ Ajouter un bien</button></div>
+${S.biens.length===0?`<div class="card"><div style="text-align:center;padding:48px 24px"><div style="font-size:48px;margin-bottom:12px">🏠</div><div style="font-size:16px;font-weight:700;margin-bottom:16px">Aucun bien</div><button class="btn bp" onclick="openBienForm()">＋ Ajouter</button></div></div>`:
+S.biens.map(b=>`<div class="card" style="margin-bottom:10px"><div class="cp">
+  <div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:8px">
+    <div style="flex:1"><div style="font-size:15px;font-weight:700">${b.adresse}</div>${b.complement?`<div style="font-size:13px;color:var(--text-light)">${b.complement}</div>`:''}<div style="font-size:13px;color:var(--text-light)">${b.cp} ${b.ville}</div>${b.description?`<div style="font-size:12px;color:var(--text-light);font-style:italic;margin-top:2px">${b.description}</div>`:''}</div>
+    <div style="display:flex;gap:8px;margin-left:12px"><button class="btn bs bsm" onclick="openBienForm('${b.id}')">✏️</button><button class="btn bd bsm" onclick="delBien('${b.id}')">🗑</button></div>
+  </div>
+  <div style="display:flex;gap:8px;flex-wrap:wrap">
+    <span class="badge" style="background:#dcfce7;color:#15803d">Loyer ${fmt(b.loyer)} €</span>
+    <span class="badge" style="background:#dbeafe;color:#1d4ed8">Charges ${fmt(b.charges)} €</span>
+    <span class="badge" style="background:#f3e8ff;color:#7c3aed">= ${fmt((parseFloat(b.loyer)||0)+(parseFloat(b.charges)||0))} €</span>
+  </div>
+</div></div>`).join('')}</div>`;
+}
+function openBienForm(id){
+  const b=id?S.biens.find(x=>x.id===id):{adresse:'',complement:'',cp:'',ville:'',description:'',loyer:'',charges:''};
+  openModal(id?'Modifier le bien':'Nouveau bien',`
+<div class="field"><label>Adresse <span class="req">*</span></label><input id="ba" value="${b.adresse||''}"></div>
+<div class="field"><label>Complément</label><input id="bc" value="${b.complement||''}"></div>
+<div style="display:grid;grid-template-columns:1fr 1fr;gap:12px">
+<div class="field"><label>Code postal</label><input id="bcp" value="${b.cp||''}"></div>
+<div class="field"><label>Ville</label><input id="bv" value="${b.ville||''}"></div>
+</div>
+<div class="field"><label>Description du lot</label><input id="bd" value="${b.description||''}" placeholder="Appartement T2 (lot 3)…"></div>
+<div style="display:grid;grid-template-columns:1fr 1fr;gap:12px">
+<div class="field"><label>Loyer hors charges (€)</label><input id="bl" type="number" step="0.01" value="${b.loyer||''}"></div>
+<div class="field"><label>Charges (€)</label><input id="bch" type="number" step="0.01" value="${b.charges||''}"></div>
+</div>
+<button class="btn bp blg bfw" onclick="saveBien('${id||''}')">💾 ${id?'Enregistrer':'Ajouter'}</button>`);
+}
+function saveBien(id){
+  const adresse=document.getElementById('ba')?.value||'';if(!adresse){toast('Adresse requise','error');return;}
+  const obj={adresse,complement:document.getElementById('bc')?.value||'',cp:document.getElementById('bcp')?.value||'',ville:document.getElementById('bv')?.value||'',description:document.getElementById('bd')?.value||'',loyer:document.getElementById('bl')?.value||'',charges:document.getElementById('bch')?.value||''};
+  if(id){S.biens=S.biens.map(b=>b.id===id?{...b,...obj}:b);toast('Bien mis à jour ✓','success');}
+  else{S.biens=[...S.biens,{...obj,id:uid()}];toast('Bien ajouté ✓','success');}
+  save();closeModal();rBiens(document.getElementById('screen'));
+}
+function delBien(id){if(!confirm('Supprimer ce bien ?'))return;S.biens=S.biens.filter(b=>b.id!==id);save();rBiens(document.getElementById('screen'));toast('Supprimé','info');}
+
+// ── LOCATAIRES ─────────────────────────────────────────────────────────────
+function rLocataires(el){
+  el.innerHTML=`<div style="padding:0 16px 40px">
+<div style="margin-bottom:16px"><button class="btn bp bfw" onclick="openLocForm()">＋ Ajouter un locataire</button></div>
+${S.locataires.length===0?`<div class="card"><div style="text-align:center;padding:48px 24px"><div style="font-size:48px;margin-bottom:12px">👤</div><div style="font-size:16px;font-weight:700;margin-bottom:16px">Aucun locataire</div><button class="btn bp" onclick="openLocForm()">＋ Ajouter</button></div></div>`:
+S.locataires.map(l=>`<div class="card" style="margin-bottom:10px"><div class="cp">
+  <div style="display:flex;justify-content:space-between;align-items:flex-start">
+    <div><div style="font-size:16px;font-weight:700">${l.qualite?l.qualite+' ':''}${l.nom}</div>${l.email?`<div style="font-size:13px;color:var(--text-light);margin-top:2px">${l.email}</div>`:''}<div style="font-size:12px;color:var(--text-light);margin-top:2px">${[l.adresse,l.complement,l.cp+' '+l.ville].filter(Boolean).join(' – ')}</div></div>
+    <div style="display:flex;gap:8px"><button class="btn bs bsm" onclick="openLocForm('${l.id}')">✏️</button><button class="btn bd bsm" onclick="delLoc('${l.id}')">🗑</button></div>
+  </div>
+</div></div>`).join('')}</div>`;
+}
+function openLocForm(id){
+  const l=id?S.locataires.find(x=>x.id===id):{qualite:'',nom:'',email:'',adresse:'',complement:'',cp:'',ville:''};
+  openModal(id?'Modifier':'Nouveau locataire',`
+<div style="display:grid;grid-template-columns:1fr 2fr;gap:12px">
+<div class="field"><label>Civilité</label><select id="lq"><option value=""${!l.qualite?' selected':''}>—</option><option value="M."${l.qualite==='M.'?' selected':''}>M.</option><option value="MME"${l.qualite==='MME'?' selected':''}>MME</option><option value="M et MME"${l.qualite==='M et MME'?' selected':''}>M et MME</option></select></div>
+<div class="field"><label>Nom <span class="req">*</span></label><input id="ln" value="${l.nom||''}"></div>
+</div>
+<div class="field"><label>E-mail</label><input id="le" type="email" value="${l.email||''}"></div>
+<div class="field"><label>Adresse</label><input id="la" value="${l.adresse||''}"></div>
+<div class="field"><label>Complément</label><input id="lc" value="${l.complement||''}"></div>
+<div style="display:grid;grid-template-columns:1fr 1fr;gap:12px">
+<div class="field"><label>Code postal</label><input id="lcp" value="${l.cp||''}"></div>
+<div class="field"><label>Ville</label><input id="lv" value="${l.ville||''}"></div>
+</div>
+<button class="btn bp blg bfw" onclick="saveLoc('${id||''}')">💾 ${id?'Enregistrer':'Ajouter'}</button>`);
+}
+function saveLoc(id){
+  const nom=document.getElementById('ln')?.value||'';if(!nom){toast('Nom requis','error');return;}
+  const obj={qualite:document.getElementById('lq')?.value||'',nom,email:document.getElementById('le')?.value||'',adresse:document.getElementById('la')?.value||'',complement:document.getElementById('lc')?.value||'',cp:document.getElementById('lcp')?.value||'',ville:document.getElementById('lv')?.value||''};
+  if(id){S.locataires=S.locataires.map(l=>l.id===id?{...l,...obj}:l);toast('Mis à jour ✓','success');}
+  else{S.locataires=[...S.locataires,{...obj,id:uid()}];toast('Ajouté ✓','success');}
+  save();closeModal();rLocataires(document.getElementById('screen'));
+}
+function delLoc(id){if(!confirm('Supprimer ce locataire ?'))return;S.locataires=S.locataires.filter(l=>l.id!==id);save();rLocataires(document.getElementById('screen'));toast('Supprimé','info');}
+
+// ── DOCUMENTS ──────────────────────────────────────────────────────────────
+function rDocuments(el){
+  const docs=[...S.documents].sort((a,b)=>b.createdAt-a.createdAt);
+  el.innerHTML=`<div style="padding:0 16px 40px">
+${docs.length===0?`<div class="card"><div style="text-align:center;padding:48px 24px"><div style="font-size:48px;margin-bottom:12px">📄</div><div style="font-size:16px;font-weight:700;margin-bottom:6px">Aucun document</div><div style="font-size:13px;color:var(--text-light)">Vos documents apparaîtront ici.</div></div></div>`:
+docs.map(doc=>{
+  const loc=S.locataires.find(l=>l.id===doc.locataireId);
+  const bien=S.biens.find(b=>b.id===doc.bienId);
+  return`<div class="card" style="margin-bottom:10px"><div class="cp">
+  <div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:10px">
+    <div><div style="display:flex;align-items:center;gap:8px;margin-bottom:3px"><span style="font-size:18px">📋</span><span style="font-size:14px;font-weight:700">Quittance ${MOIS[doc.qMois]} + Avis ${MOIS[doc.aMois]} ${doc.aAnnee}</span></div>
+    <div style="font-size:12px;color:var(--text-light)">${loc?.nom||'—'} · ${bien?.adresse?.split(',')[0]||'—'}</div>
+    <div style="font-size:11px;color:var(--text-light);margin-top:2px">${new Date(doc.createdAt).toLocaleDateString('fr-FR')}</div></div>
+    <span style="font-size:16px;font-weight:800;color:var(--green)">${fmt(doc.total)} €</span>
+  </div>
+  <div style="display:flex;gap:8px">
+    <button class="btn bs bsm" style="flex:1" onclick="aperçuDoc('${doc.id}')">👁 Aperçu</button>
+    <button class="btn bs bsm" style="flex:1" onclick="reprintDoc('${doc.id}')">🖨️ Imprimer</button>
+    <button class="btn bd bsm" onclick="delDoc('${doc.id}')">🗑</button>
+  </div>
+</div></div>`;
+}).join('')}</div>`;
+}
+
+function getDocHTML(id){
+  const doc=S.documents.find(d=>d.id===id);if(!doc)return null;
+  const loc=S.locataires.find(l=>l.id===doc.locataireId);
+  const bien=S.biens.find(b=>b.id===doc.bienId);
+  if(!loc||!bien){toast('Données manquantes','error');return null;}
+  // Compatibilité anciens docs avec loyer/charges fixes
+  const lignesQ=doc.lignesQ||[{label:'Loyer (hors charges)',montant:doc.loyer||'0'},{label:'Charges',montant:doc.charges||'0'}];
+  const lignesA=doc.lignesA||[{label:'Loyer (hors charges)',montant:doc.loyer||'0'},{label:'Charges',montant:doc.charges||'0'}];
+  return buildPDF(doc.qMois,doc.qAnnee,doc.aMois,doc.aAnnee,S.bailleur,loc,bien,lignesQ,lignesA);
+}
+
+function getDocEmailData(doc) {
+  const loc = S.locataires.find(l => l.id === doc.locataireId);
+  if (!loc) return { email: '', body: '' };
+  const civilite = loc.qualite==='MME' ? 'Madame' : loc.qualite==='M.' ? 'Monsieur' : 'Madame, Monsieur';
+  const nomFamille = loc.nom.split(' ')[0];
+  const civiliteBailleur = S.bailleur.qualite==='MME' ? 'Madame' : S.bailleur.qualite==='M.' ? 'Monsieur' : 'Monsieur et Madame';
+  const moisQ = MOIS[doc.qMois].toLowerCase();
+  const prefixeQ = ['avril','août'].includes(moisQ) ? "d'" : 'de ';
+  const heure = new Date().getHours();
+  const salut = heure >= 18 ? 'Bonsoir' : 'Bonjour';
+  const body = `${salut} ${civilite} ${nomFamille},\n\nVeuillez trouver en pièce jointe votre quittance du mois ${prefixeQ}${moisQ} et l'avis d'échéance du loyer de ${MOIS[doc.aMois].toLowerCase()} ${doc.aAnnee}.\n\nNous restons à votre disposition pour toute question ou information complémentaire.\n\nBien cordialement,\n\n${civiliteBailleur} ${S.bailleur.nom}`;
+  return { email: loc.email || '', body };
+}
+
+function aperçuDoc(id){
+  const html=getDocHTML(id);if(!html)return;
+  const doc=S.documents.find(d=>d.id===id);
+  const subject='Quittance '+MOIS[doc.qMois]+' '+doc.qAnnee+' & Avis '+MOIS[doc.aMois]+' '+doc.aAnnee;
+  const {email, body} = getDocEmailData(doc);
+  showPDF(html, null, email, subject, body, true);
+}
+
+function reprintDoc(id){
+  const html=getDocHTML(id);if(!html)return;
+  const doc=S.documents.find(d=>d.id===id);
+  const subject='Quittance '+MOIS[doc.qMois]+' '+doc.qAnnee+' & Avis '+MOIS[doc.aMois]+' '+doc.aAnnee;
+  const {email, body} = getDocEmailData(doc);
+  showPDF(html, null, email, subject, body, false);
+}
+function delDoc(id){if(!confirm('Supprimer ce document ?'))return;S.documents=S.documents.filter(d=>d.id!==id);save();rDocuments(document.getElementById('screen'));toast('Supprimé','info');}
+
+// ── PROFIL ─────────────────────────────────────────────────────────────────
+function rProfil(el){
+  el.innerHTML=`<div style="padding:0 16px 40px">
+<div class="card" style="margin-bottom:16px"><div class="cp">
+  <div class="sh"><span class="st">Informations bailleur</span></div>
+  <div style="display:grid;grid-template-columns:1fr 2fr;gap:12px">
+  <div class="field"><label>Civilité</label><select id="pq"><option value=""${!S.bailleur.qualite?' selected':''}>—</option><option value="M."${S.bailleur.qualite==='M.'?' selected':''}>M.</option><option value="MME"${S.bailleur.qualite==='MME'?' selected':''}>MME</option><option value="M et MME"${S.bailleur.qualite==='M et MME'?' selected':''}>M et MME</option></select></div>
+  <div class="field"><label>Nom <span class="req">*</span></label><input id="pn" value="${S.bailleur.nom||''}"></div>
+  </div>
+  <div class="field"><label>Adresse</label><input id="pa" value="${S.bailleur.adresse||''}"></div>
+  <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px">
+  <div class="field"><label>Code postal</label><input id="pcp" value="${S.bailleur.cp||''}"></div>
+  <div class="field"><label>Ville</label><input id="pv" value="${S.bailleur.ville||''}"></div>
+  </div>
+  <div class="field"><label>E-mail</label><input id="pe" type="email" value="${S.bailleur.email||''}"></div>
+  <div class="field"><label>E-mail BCC</label><input id="pbcc" type="email" value="${S.bailleur.bcc||''}" placeholder="pauline@email.com"></div>
+  <div class="field" style="margin-bottom:0"><label>Téléphone</label><input id="pt" value="${S.bailleur.telephone||''}"></div>
+</div></div>
+<button class="btn bp blg bfw" onclick="saveProfil()">💾 Enregistrer</button>
+<div style="margin-top:16px;padding:14px 16px;background:var(--surface-alt);border-radius:var(--r);border:1px solid var(--border)">
+  <div style="font-size:12px;font-weight:700;color:var(--text-med);text-transform:uppercase;letter-spacing:.08em;margin-bottom:6px">ℹ️ Confidentialité</div>
+  <div style="font-size:13px;color:var(--text-med);line-height:1.6">Données stockées <strong>uniquement sur cet appareil</strong>. Jamais envoyées sur internet.</div>
+</div>
+<div style="margin-top:12px;padding:14px 16px;background:var(--red-light);border-radius:var(--r);border:1px solid #fca5a5">
+  <div style="font-size:12px;font-weight:700;color:var(--red);text-transform:uppercase;margin-bottom:6px">⚠️ Zone dangereuse</div>
+  <button class="btn bd bsm" onclick="if(confirm('Effacer toutes les données ?')){localStorage.removeItem('gl_v5');location.reload();}">Tout effacer</button>
+</div>
+</div>`;
+}
+function saveProfil(){
+  const nom=document.getElementById('pn')?.value||'';if(!nom){toast('Nom requis','error');return;}
+  S.bailleur={qualite:document.getElementById('pq')?.value||'',nom,adresse:document.getElementById('pa')?.value||'',cp:document.getElementById('pcp')?.value||'',ville:document.getElementById('pv')?.value||'',email:document.getElementById('pe')?.value||'',bcc:document.getElementById('pbcc')?.value||'',telephone:document.getElementById('pt')?.value||''};
+  save();toast('Profil enregistré ✓','success');
+  document.getElementById('topbar-av').textContent=nom.charAt(0).toUpperCase();
+}
+
+// ── BOOT ───────────────────────────────────────────────────────────────────
+render();
+</script>
+</body>
+</html>

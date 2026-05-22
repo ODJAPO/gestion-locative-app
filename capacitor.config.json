@@ -1,0 +1,12 @@
+{
+  "appId": "com.desenfans.gestionlocative",
+  "appName": "Gestion Locative",
+  "webDir": "www",
+  "server": {
+    "allowNavigation": ["*"]
+  },
+  "ios": {
+    "contentInset": "always",
+    "preferredContentMode": "mobile"
+  }
+}
